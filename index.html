@@ -47,11 +47,18 @@ input.pin:focus{outline:3px solid var(--navy);border-color:var(--navy)}
     <a class="link" id="aPin" href="https://salescenterportal.com/" data-t="usePin"></a>
   </section>
 
+  <!-- remembered phone (v1258) -->
+  <section id="vDev" class="card hide">
+    <button id="bDev" class="big go" type="button"><span class="ico">👋</span><span id="devName"></span></button>
+    <button id="bNotMe" class="big alt" type="button" data-t="devNotMe"></button>
+    <a class="link" href="https://salescenterportal.com/" data-t="usePin"></a>
+  </section>
+
   <!-- setup: PIN -->
   <section id="vPin" class="card hide">
     <p class="msg" data-t="pinAsk"></p>
     <input id="pin" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="PIN">
-    <p class="muted" data-t="pinNext"></p>
+    <p class="muted" id="pinNext" data-t="pinNext"></p>
     <button id="bPinGo" class="big go" type="button" data-t="next"></button>
     <button id="bPinBack" class="big alt" type="button" data-t="back"></button>
   </section>
@@ -110,6 +117,19 @@ var T = {
     eBad: "That did not work. Tap Try again, or use your PIN.",
     noSupport: "This browser can’t use Face ID or fingerprint. Use your PIN.",
     setupFirst: "Set up with PIN",
+    devGo: "Sign in as {who}",
+    devNotMe: "Not me",
+    pinNextDev: "Then this {dev} is remembered. Next time it is one tap, no PIN.",
+    busyDev: "Remembering this {dev}…",
+    devSavedT: "✅ This {dev} is remembered",
+    devSavedS: "Next time, just tap “Sign in as {who}”.",
+    devOffer: "Face ID could not be saved here.",
+    devOfferS: "This {dev} may not have a passcode. You can remember this {dev} instead.",
+    devRemember: "Remember this {dev} instead",
+    devGone: "This {dev} is not remembered anymore.",
+    devGoneS: "Set it up again with your PIN.",
+    devForgot: "Done. This {dev} forgot you.",
+    phone: "phone", computer: "computer",
     lang: "Español"
   },
   es: {
@@ -139,6 +159,19 @@ var T = {
     eBad: "No funcionó. Toque Intentar otra vez, o use su PIN.",
     noSupport: "Este navegador no puede usar Face ID ni huella. Use su PIN.",
     setupFirst: "Configurar con PIN",
+    devGo: "Entrar como {who}",
+    devNotMe: "No soy yo",
+    pinNextDev: "Luego se recuerda este {dev}. La próxima vez es un toque, sin PIN.",
+    busyDev: "Guardando este {dev}…",
+    devSavedT: "✅ Este {dev} quedó guardado",
+    devSavedS: "La próxima vez, solo toque “Entrar como {who}”.",
+    devOffer: "No se pudo guardar Face ID aquí.",
+    devOfferS: "Puede que este {dev} no tenga código. Puede recordar este {dev} en su lugar.",
+    devRemember: "Recordar este {dev}",
+    devGone: "Este {dev} ya no está guardado.",
+    devGoneS: "Configúrelo otra vez con su PIN.",
+    devForgot: "Listo. Este {dev} ya no lo recuerda.",
+    phone: "teléfono", computer: "equipo",
     lang: "English"
   }
 };
@@ -146,15 +179,22 @@ var T = {
 function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch(e){ return null; } }
 var QL = (/[?&]lang=(en|es)\b/.exec(location.search) || [])[1];
 var L = QL || store("pk_lang") || ((navigator.language || "").toLowerCase().indexOf("es") === 0 ? "es" : "en");
-function t(k){ return (T[L] && T[L][k]) || T.en[k] || ""; }
+var WHO = "";
+function t(k){
+  var s = (T[L] && T[L][k]) || T.en[k] || "";
+  if (s.indexOf("{") < 0) return s;
+  var d = (T[L] && T[L][isPhone() ? "phone" : "computer"]) || "";
+  return s.replace(/\{dev\}/g, d).replace(/\{who\}/g, WHO || "");
+}
 function paint(){
   document.documentElement.lang = L;
   var els = document.querySelectorAll("[data-t]");
   for (var i = 0; i < els.length; i++) els[i].textContent = t(els[i].getAttribute("data-t"));
   $("lang").textContent = t("lang");
+  if ($("devName")) $("devName").textContent = t("devGo");
 }
 function $(id){ return document.getElementById(id); }
-var VIEWS = ["vStart", "vPin", "vBusy", "vMsg", "vNo"];
+var VIEWS = ["vStart", "vDev", "vPin", "vBusy", "vMsg", "vNo"];
 function show(id){ for (var i = 0; i < VIEWS.length; i++) $(VIEWS[i]).classList.toggle("hide", VIEWS[i] !== id); window.scrollTo(0, 0); }
 
 /* bytes <-> base64url */
@@ -209,7 +249,6 @@ function msg(title, sub, b1, f1, b2, f2, isErr){
   else $("bMsg2").classList.add("hide");
   show("vMsg");
 }
-function home(){ show("vStart"); }
 function fail(e, again){
   again = again || home;
   var w = e && (e.why || (e.net ? "net" : "") || e.name);
@@ -219,6 +258,7 @@ function fail(e, again){
   if (w === "old") return msg(t("eOld"), "", t("tryAgain"), again, null, null, true);
   if (w === "net") return msg(t("eNet"), "", t("tryAgain"), again, null, null, true);
   if (w === "off") return msg(t("eOff"), "", t("usePin"), goPin, null, null, true);
+  if (w === "sig" && DEV) return devGone();
   if (w === "dup" || w === "InvalidStateError") return msg(t("eDup"), "", t("go"), signIn, null, null, true);
   return msg(t("eBad"), "", t("tryAgain"), again, t("usePin"), goPin, true);
 }
@@ -260,10 +300,11 @@ function signIn(auto){
 }
 
 /* ---- first-time set up ---- */
-function startSetup(){ newCtl(); $("pin").value = ""; show("vPin"); setTimeout(function(){ try { $("pin").focus(); } catch(e){} }, 50); }
+function startSetup(){ newCtl(); $("pin").value = ""; $("pinNext").setAttribute("data-t", devMode() ? "pinNextDev" : "pinNext"); paint(); show("vPin"); setTimeout(function(){ try { $("pin").focus(); } catch(e){} }, 50); }
 function setupGo(){
   var pin = String($("pin").value || "").trim();
   if (!pin){ $("pin").focus(); return; }
+  if (devMode()){ $("pin").value = ""; return devSetup(pin); }
   var my = newCtl();
   busy("busyWait");
   call({ a: "regStart", pin: pin }).then(function(r){
@@ -293,25 +334,131 @@ function setupGo(){
     var url = r.url;
     msg(t("savedT"), t("savedS"), t("openPortal"), function(){ goPortal(url); });
     setTimeout(function(){ goPortal(url); }, 3500);
-  }).catch(function(e){ $("pin").value = ""; if (ctl !== my) return; fail(e, startSetup); });
+  }).catch(function(e){
+    $("pin").value = "";
+    if (ctl !== my) return;
+    var n = e && e.name;
+    /* no passcode / no Face ID here: offer to remember this phone with the same PIN */
+    if (CAN_DEV && (n === "NotAllowedError" || n === "NotSupportedError" || n === "SecurityError" || n === "UnknownError" || n === "ConstraintError" || n === "TypeError"))
+      return msg(t("devOffer"), t("devOfferS"), t("devRemember"), function(){ devSetup(pin); }, t("tryAgain"), startSetup, true);
+    pin = "";
+    fail(e, startSetup);
+  });
+}
+
+/* ---- v1258: remember this phone (for phones with no passcode) ----
+   A P-256 key made here; the private key can't be copied out (extractable false).
+   Kept in IndexedDB. The server keeps only the public key. */
+var CAN_PK = !!(window.PublicKeyCredential && navigator.credentials);
+var CAN_DEV = !!(window.indexedDB && window.crypto && crypto.subtle && window.Promise);
+var UV = null; /* true / false once known: can this device do Face ID / fingerprint / screen lock */
+var DEV = null; /* {kid, who, priv} */
+function idb(){
+  return new Promise(function(res, rej){
+    var r = indexedDB.open("scp_pk", 1);
+    r.onupgradeneeded = function(){ r.result.createObjectStore("dev"); };
+    r.onsuccess = function(){ res(r.result); };
+    r.onerror = function(){ rej(r.error); };
+  });
+}
+function idbDo(mode, fn){
+  return idb().then(function(db){
+    return new Promise(function(res){
+      try {
+        var tx = db.transaction("dev", mode), st = tx.objectStore("dev"), q = fn(st), out = null;
+        q.onsuccess = function(){ out = q.result; };
+        tx.oncomplete = function(){ res(out); };
+        tx.onerror = tx.onabort = function(){ res(null); };
+      } catch(e){ res(null); }
+    });
+  }).catch(function(){ return null; });
+}
+function devLoad(){ return CAN_DEV ? idbDo("readonly", function(st){ return st.get("me"); }) : Promise.resolve(null); }
+function devSaveLocal(v){ return idbDo("readwrite", function(st){ return st.put(v, "me"); }); }
+function devClearLocal(){ DEV = null; WHO = ""; return CAN_DEV ? idbDo("readwrite", function(st){ return st["delete"]("me"); }) : Promise.resolve(null); }
+function devMode(){ return CAN_DEV && (!CAN_PK || (isPhone() && UV === false)); }
+function txt(s){ return new TextEncoder().encode(s); }
+function devSign(priv, ch){ return crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, priv, txt("scp-dev|" + ch)).then(b64u); }
+function showDev(){ WHO = DEV.who || ""; paint(); show("vDev"); }
+function home(){ if (DEV) showDev(); else show("vStart"); }
+
+function devSetup(pin){
+  var my = newCtl(), keys = null, who = "";
+  busy("busyDev");
+  call({ a: "devStart", pin: pin }).then(function(r){
+    if (!r || !r.ok) throw r || {};
+    who = r.who || "";
+    return crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, ["sign", "verify"]).then(function(k){
+      keys = k;
+      return Promise.all([crypto.subtle.exportKey("jwk", k.publicKey), devSign(k.privateKey, r.ch)]);
+    }).then(function(a){
+      return call({ a: "devFinish", cid: r.cid, pub: { x: a[0].x, y: a[0].y }, sig: a[1], label: deviceLabel(), fp: fp() });
+    });
+  }).then(function(r){
+    if (!r || !r.ok) throw r || {};
+    DEV = { kid: r.kid, who: r.who || who, priv: keys.privateKey, made: Date.now() };
+    WHO = DEV.who;
+    var url = r.url;
+    return devSaveLocal(DEV).then(function(){
+      msg(t("devSavedT"), t("devSavedS"), t("openPortal"), function(){ goPortal(url); });
+      setTimeout(function(){ goPortal(url); }, 3500);
+    });
+  }).catch(function(e){ if (ctl !== my) return; fail(e, startSetup); });
+}
+function devStep(a){
+  var d = DEV;
+  return call({ a: "devAuthStart", kid: d.kid }).then(function(r){
+    if (!r || !r.ok) throw r || {};
+    return devSign(d.priv, r.ch).then(function(sig){ return call({ a: a, cid: r.cid, kid: d.kid, sig: sig, fp: fp() }); });
+  }).then(function(r){ if (!r || !r.ok) throw r || {}; return r; });
+}
+function devGone(){ devClearLocal().then(function(){ msg(t("devGone"), t("devGoneS"), t("setupFirst"), startSetup, t("usePin"), goPin, true); }); }
+function devSignIn(){
+  if (!DEV) return home();
+  var my = newCtl();
+  busy("busyIn");
+  devStep("devAuthFinish").then(function(r){ goPortal(r.url); })
+    .catch(function(e){ if (ctl !== my) return; if (e && e.why === "unknown") return devGone(); fail(e, devSignIn); });
+}
+function devNotMe(){
+  if (!DEV) return home();
+  var my = newCtl();
+  busy("busyIn");
+  var done = function(){ devClearLocal().then(function(){ msg(t("devForgot"), "", t("setupFirst"), startSetup, t("usePin"), goPin, false); }); };
+  devStep("devForget").then(done, function(e){ if (ctl !== my) return; done(); });
 }
 
 /* ---- wire up ---- */
 $("lang").onclick = function(){ L = L === "es" ? "en" : "es"; store("pk_lang", L); paint(); };
 $("bGo").onclick = function(){ signIn(false); };
 $("bSetup").onclick = startSetup;
+$("bDev").onclick = devSignIn;
+$("bNotMe").onclick = devNotMe;
 $("bPinGo").onclick = setupGo;
 $("bPinBack").onclick = home;
 $("pin").addEventListener("keydown", function(e){ if (e.key === "Enter") setupGo(); });
 paint();
 
-if (!window.PublicKeyCredential || !navigator.credentials || !window.fetch){ show("vNo"); return; }
+if ((!CAN_PK && !CAN_DEV) || !window.fetch){ show("vNo"); return; }
 if (isPhone()) $("pcTip").classList.add("hide");
+function noFaceId(){ $("bGo").classList.add("hide"); $("pcTip").classList.add("hide"); $("bSetup").className = "big go"; }
+if (!CAN_PK) { UV = false; noFaceId(); }
+else {
+  try {
+    PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function(v){
+      UV = !!v;
+      if (!UV && isPhone() && CAN_DEV) noFaceId();
+    }, function(){ UV = null; });
+  } catch(e){ UV = null; }
+}
 var q = location.search || "";
-if (/[?&]setup=1/.test(q)) { startSetup(); return; }
-home();
-/* phones that already saved one: open Face ID right away */
-if (isPhone() && store("pk_has") === "1") signIn(true);
+devLoad().then(function(rec){
+  if (rec && rec.kid && rec.priv) DEV = rec;
+  if (/[?&]setup=1/.test(q) && !DEV) { startSetup(); return; }
+  home();
+  /* phones that already saved a passkey: open Face ID right away */
+  if (!DEV && CAN_PK && isPhone() && store("pk_has") === "1") signIn(true);
+});
 })();
 </script>
 </body>
