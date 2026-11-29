@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Portal Sign In</title>
+<meta name="theme-color" content="#0b2a5b">
+<style>
+:root{--navy:#0b2a5b;--green:#14843b;--green2:#0f6d30;--grey:#e9edf2;--ink:#1b1f24;--muted:#56606b;--bg:#f6f8fb;--card:#fff;--red:#b3261e}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+header h1{margin:0;font-size:20px;color:#fff}
+#lang{background:#fff;color:var(--navy);border:0;border-radius:10px;padding:8px 12px;font-size:16px;font-weight:700;cursor:pointer}
+main{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+.card{background:var(--card);border-radius:16px;padding:20px 16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.big{display:block;width:100%;border:0;border-radius:14px;padding:20px 14px;font-size:21px;font-weight:700;cursor:pointer;margin:0 0 14px;line-height:1.25}
+.go{background:var(--green);color:#fff}
+.go:active{background:var(--green2)}
+.alt{background:var(--grey);color:var(--ink)}
+.navy{background:var(--navy);color:#fff}
+.big:disabled{opacity:.55}
+.ico{font-size:30px;display:block;margin-bottom:4px}
+p{margin:0 0 12px}
+.muted{color:var(--muted);font-size:16px}
+.link{display:block;text-align:center;color:var(--navy);font-weight:700;font-size:17px;padding:12px;text-decoration:underline}
+input.pin{width:100%;font-size:30px;letter-spacing:6px;text-align:center;padding:14px;border:2px solid #9aa5b1;border-radius:12px;margin:6px 0 16px}
+input.pin:focus{outline:3px solid var(--navy);border-color:var(--navy)}
+.msg{font-size:20px;font-weight:700;margin-bottom:14px}
+.err{color:var(--red)}
+.ok{color:var(--green2)}
+.spin{width:48px;height:48px;border:6px solid var(--grey);border-top-color:var(--navy);border-radius:50%;animation:s 1s linear infinite;margin:10px auto 16px}
+@keyframes s{to{transform:rotate(360deg)}}
+.hide{display:none}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<header><h1>Sales Center Portal</h1><button id="lang" type="button" aria-label="Español / English">Español</button></header>
+<main>
+  <!-- start -->
+  <section id="vStart" class="card">
+    <button id="bGo" class="big go" type="button"><span class="ico">🙂👆</span><span data-t="go"></span></button>
+    <button id="bSetup" class="big alt" type="button"><span class="ico">🔑</span><span data-t="setup"></span></button>
+    <p class="muted" id="pcTip" data-t="pcTip"></p>
+    <a class="link" id="aPin" href="https://salescenterportal.com/" data-t="usePin"></a>
+  </section>
+
+  <!-- setup: PIN -->
+  <section id="vPin" class="card hide">
+    <p class="msg" data-t="pinAsk"></p>
+    <input id="pin" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="PIN">
+    <p class="muted" data-t="pinNext"></p>
+    <button id="bPinGo" class="big go" type="button" data-t="next"></button>
+    <button id="bPinBack" class="big alt" type="button" data-t="back"></button>
+  </section>
+
+  <!-- busy -->
+  <section id="vBusy" class="card hide center">
+    <div class="spin" aria-hidden="true"></div>
+    <p class="msg" id="busyTxt"></p>
+  </section>
+
+  <!-- done / error -->
+  <section id="vMsg" class="card hide center">
+    <p class="msg" id="msgTxt"></p>
+    <p class="muted" id="msgSub"></p>
+    <button id="bMsg1" class="big go" type="button"></button>
+    <button id="bMsg2" class="big alt hide" type="button"></button>
+  </section>
+
+  <!-- no passkeys in this browser -->
+  <section id="vNo" class="card hide">
+    <p class="msg" data-t="noSupport"></p>
+    <a class="big navy center" style="text-decoration:none" href="https://salescenterportal.com/" data-t="usePin"></a>
+  </section>
+</main>
+<script>
+(function(){
+"use strict";
+var API = window.PK_API || "https://script.google.com/macros/s/AKfycbxqMn8omq30M5JXTsOBAiLntA3wLpknYdorZ7QzmQW3FybWPQpeExfrDxwspv1cbx4IbQ/exec?pk=1";
+var PIN_URL = "https://salescenterportal.com/";
+
+var T = {
+  en: {
+    go: "Sign in with Face ID or fingerprint",
+    setup: "First time? Set it up with your PIN",
+    pcTip: "On a computer: when the box opens, pick “Use a phone” and scan the code with your phone camera.",
+    usePin: "Use my PIN instead",
+    pinAsk: "Type your portal PIN",
+    pinNext: "Next, your phone or computer asks for Face ID, fingerprint or screen lock. Say yes.",
+    next: "Next",
+    back: "Back",
+    busyIn: "Signing you in…",
+    busySave: "Saving your Face ID / fingerprint…",
+    busyWait: "Look at your phone…",
+    savedT: "✅ Saved!",
+    savedS: "Next time, just tap the green button.",
+    openPortal: "Open the portal",
+    tryAgain: "Try again",
+    eCancel: "Nothing happened. Tap Try again.",
+    eNotHere: "Face ID is not set up for this portal yet.",
+    eNotHereS: "Tap “First time?” to set it up with your PIN.",
+    ePin: "That PIN did not work.",
+    eOld: "That took too long. Tap Try again.",
+    eNet: "No connection. Check Wi-Fi or signal, then Try again.",
+    eOff: "Face ID sign-in is turned off right now. Use your PIN.",
+    eDup: "This one is already saved. Just tap the green button.",
+    eBad: "That did not work. Tap Try again, or use your PIN.",
+    noSupport: "This browser can’t use Face ID or fingerprint. Use your PIN.",
+    setupFirst: "Set up with PIN",
+    lang: "Español"
+  },
+  es: {
+    go: "Entrar con Face ID o huella",
+    setup: "¿Primera vez? Configúrelo con su PIN",
+    pcTip: "En una computadora: cuando se abra la ventana, elija “Usar un teléfono” y escanee el código con la cámara.",
+    usePin: "Usar mi PIN",
+    pinAsk: "Escriba su PIN del portal",
+    pinNext: "Luego su teléfono o computadora pide Face ID, huella o bloqueo de pantalla. Diga que sí.",
+    next: "Siguiente",
+    back: "Atrás",
+    busyIn: "Entrando…",
+    busySave: "Guardando su Face ID / huella…",
+    busyWait: "Mire su teléfono…",
+    savedT: "✅ ¡Guardado!",
+    savedS: "La próxima vez, solo toque el botón verde.",
+    openPortal: "Abrir el portal",
+    tryAgain: "Intentar otra vez",
+    eCancel: "No pasó nada. Toque Intentar otra vez.",
+    eNotHere: "Face ID todavía no está listo para este portal.",
+    eNotHereS: "Toque “¿Primera vez?” para configurarlo con su PIN.",
+    ePin: "Ese PIN no funcionó.",
+    eOld: "Tardó mucho. Toque Intentar otra vez.",
+    eNet: "Sin conexión. Revise el Wi-Fi o la señal y vuelva a intentar.",
+    eOff: "Entrar con Face ID está apagado ahora. Use su PIN.",
+    eDup: "Ya está guardado. Solo toque el botón verde.",
+    eBad: "No funcionó. Toque Intentar otra vez, o use su PIN.",
+    noSupport: "Este navegador no puede usar Face ID ni huella. Use su PIN.",
+    setupFirst: "Configurar con PIN",
+    lang: "English"
+  }
+};
+
+function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch(e){ return null; } }
+var QL = (/[?&]lang=(en|es)\b/.exec(location.search) || [])[1];
+var L = QL || store("pk_lang") || ((navigator.language || "").toLowerCase().indexOf("es") === 0 ? "es" : "en");
+function t(k){ return (T[L] && T[L][k]) || T.en[k] || ""; }
+function paint(){
+  document.documentElement.lang = L;
+  var els = document.querySelectorAll("[data-t]");
+  for (var i = 0; i < els.length; i++) els[i].textContent = t(els[i].getAttribute("data-t"));
+  $("lang").textContent = t("lang");
+}
+function $(id){ return document.getElementById(id); }
+var VIEWS = ["vStart", "vPin", "vBusy", "vMsg", "vNo"];
+function show(id){ for (var i = 0; i < VIEWS.length; i++) $(VIEWS[i]).classList.toggle("hide", VIEWS[i] !== id); window.scrollTo(0, 0); }
+
+/* bytes <-> base64url */
+function b64u(buf){
+  var b = new Uint8Array(buf), s = "";
+  for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function unb64u(s){
+  s = String(s).replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "=";
+  var bin = atob(s), o = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) o[i] = bin.charCodeAt(i);
+  return o.buffer;
+}
+/* same as the portal's ssFp_ so the sign-in link only works on this device */
+function fp(){
+  var s = "";
+  try {
+    var ua = String(navigator.userAgent || "");
+    var os = /iPhone|iPod/.test(ua) ? "iphone" : /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "ipad" : /Android/.test(ua) ? "android" : /Windows/.test(ua) ? "win" : /Macintosh/.test(ua) ? "mac" : /CrOS/.test(ua) ? "cros" : /Linux/.test(ua) ? "linux" : "other";
+    var w = screen.width || 0, h = screen.height || 0;
+    s = [os, Math.max(w, h), Math.min(w, h), (Intl.DateTimeFormat().resolvedOptions().timeZone || "")].join("|");
+  } catch(e){ s = "x"; }
+  var a = 5381, b = 52711;
+  for (var i = 0; i < s.length; i++){ var c = s.charCodeAt(i); a = ((a * 33) ^ c) >>> 0; b = ((b * 31) + c) >>> 0; }
+  return "k" + a.toString(16) + b.toString(16);
+}
+function deviceLabel(){
+  var ua = navigator.userAgent || "";
+  if (/iPhone/.test(ua)) return "iPhone";
+  if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return "iPad";
+  if (/Android/.test(ua)) return /Mobile/.test(ua) ? "Android phone" : "Android device";
+  if (/Windows/.test(ua)) return "Windows computer";
+  if (/Macintosh/.test(ua)) return "Mac";
+  if (/CrOS/.test(ua)) return "Chromebook";
+  return "Device";
+}
+function isPhone(){ return /iPhone|iPod|Android|Mobile/.test(navigator.userAgent || "") || navigator.maxTouchPoints > 1; }
+
+function call(body){
+  return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body), redirect: "follow", cache: "no-store" })
+    .then(function(r){ if (!r.ok) throw { net: true }; return r.json(); }, function(){ throw { net: true }; });
+}
+
+function busy(k){ $("busyTxt").textContent = t(k); show("vBusy"); }
+function msg(title, sub, b1, f1, b2, f2, isErr){
+  $("msgTxt").textContent = title;
+  $("msgTxt").className = "msg " + (isErr ? "err" : "ok");
+  $("msgSub").textContent = sub || "";
+  $("bMsg1").textContent = b1; $("bMsg1").onclick = f1;
+  if (b2){ $("bMsg2").textContent = b2; $("bMsg2").onclick = f2; $("bMsg2").classList.remove("hide"); }
+  else $("bMsg2").classList.add("hide");
+  show("vMsg");
+}
+function home(){ show("vStart"); }
+function fail(e, again){
+  again = again || home;
+  var w = e && (e.why || (e.net ? "net" : "") || e.name);
+  if (w === "NotAllowedError" || w === "AbortError") return msg(t("eCancel"), "", t("tryAgain"), again, t("usePin"), goPin, true);
+  if (w === "unknown") { store("pk_has", "0"); return msg(t("eNotHere"), t("eNotHereS"), t("setupFirst"), startSetup, t("usePin"), goPin, true); }
+  if (w === "pin") return msg(t("ePin"), "", t("tryAgain"), startSetup, t("usePin"), goPin, true);
+  if (w === "old") return msg(t("eOld"), "", t("tryAgain"), again, null, null, true);
+  if (w === "net") return msg(t("eNet"), "", t("tryAgain"), again, null, null, true);
+  if (w === "off") return msg(t("eOff"), "", t("usePin"), goPin, null, null, true);
+  if (w === "dup" || w === "InvalidStateError") return msg(t("eDup"), "", t("go"), signIn, null, null, true);
+  return msg(t("eBad"), "", t("tryAgain"), again, t("usePin"), goPin, true);
+}
+function goPin(){ location.href = PIN_URL; }
+function goPortal(url){
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_\-]+\/exec\?kp=[a-f0-9]{40}&pkv=1$/.test(String(url)) && !window.PK_TEST) return fail({ why: "url" });
+  location.replace(url);
+}
+
+var ctl = null;
+function newCtl(){ try { if (ctl) ctl.abort(); } catch(e){} ctl = window.AbortController ? new AbortController() : null; return ctl; }
+
+/* ---- sign in ---- */
+function signIn(auto){
+  var my = newCtl();
+  if (auto !== true) busy("busyWait");
+  call({ a: "authStart" }).then(function(r){
+    if (!r || !r.ok) throw r || {};
+    var pk = r.publicKey;
+    var opt = { publicKey: { challenge: unb64u(pk.challenge), rpId: pk.rpId, timeout: pk.timeout, userVerification: pk.userVerification, allowCredentials: [] } };
+    if (my) opt.signal = my.signal;
+    return navigator.credentials.get(opt).then(function(c){
+      if (!c) throw { name: "NotAllowedError" };
+      busy("busyIn");
+      return call({ a: "authFinish", cid: r.cid, id: b64u(c.rawId),
+        clientDataJSON: b64u(c.response.clientDataJSON), authenticatorData: b64u(c.response.authenticatorData),
+        signature: b64u(c.response.signature), userHandle: c.response.userHandle ? b64u(c.response.userHandle) : "",
+        fp: fp() });
+    });
+  }).then(function(r){
+    if (!r || !r.ok) throw r || {};
+    store("pk_has", "1");
+    goPortal(r.url);
+  }).catch(function(e){
+    if (ctl !== my) return; /* replaced by a newer tap */
+    if (auto === true && e && (e.name === "NotAllowedError" || e.name === "AbortError" || e.name === "SecurityError")) { home(); return; }
+    fail(e, signIn);
+  });
+}
+
+/* ---- first-time set up ---- */
+function startSetup(){ newCtl(); $("pin").value = ""; show("vPin"); setTimeout(function(){ try { $("pin").focus(); } catch(e){} }, 50); }
+function setupGo(){
+  var pin = String($("pin").value || "").trim();
+  if (!pin){ $("pin").focus(); return; }
+  var my = newCtl();
+  busy("busyWait");
+  call({ a: "regStart", pin: pin }).then(function(r){
+    if (!r || !r.ok) throw r || {};
+    var pk = r.publicKey;
+    var opt = { publicKey: {
+      challenge: unb64u(pk.challenge),
+      rp: pk.rp,
+      user: { id: unb64u(pk.user.id), name: pk.user.name, displayName: pk.user.displayName },
+      pubKeyCredParams: pk.pubKeyCredParams,
+      timeout: pk.timeout,
+      attestation: "none",
+      authenticatorSelection: pk.authenticatorSelection
+    } };
+    if (my) opt.signal = my.signal;
+    return navigator.credentials.create(opt).then(function(c){
+      if (!c) throw { name: "NotAllowedError" };
+      busy("busySave");
+      return call({ a: "regFinish", cid: r.cid, id: b64u(c.rawId),
+        clientDataJSON: b64u(c.response.clientDataJSON), attestationObject: b64u(c.response.attestationObject),
+        label: deviceLabel(), fp: fp() });
+    });
+  }).then(function(r){
+    $("pin").value = "";
+    if (!r || !r.ok) throw r || {};
+    store("pk_has", "1");
+    var url = r.url;
+    msg(t("savedT"), t("savedS"), t("openPortal"), function(){ goPortal(url); });
+    setTimeout(function(){ goPortal(url); }, 3500);
+  }).catch(function(e){ $("pin").value = ""; if (ctl !== my) return; fail(e, startSetup); });
+}
+
+/* ---- wire up ---- */
+$("lang").onclick = function(){ L = L === "es" ? "en" : "es"; store("pk_lang", L); paint(); };
+$("bGo").onclick = function(){ signIn(false); };
+$("bSetup").onclick = startSetup;
+$("bPinGo").onclick = setupGo;
+$("bPinBack").onclick = home;
+$("pin").addEventListener("keydown", function(e){ if (e.key === "Enter") setupGo(); });
+paint();
+
+if (!window.PublicKeyCredential || !navigator.credentials || !window.fetch){ show("vNo"); return; }
+if (isPhone()) $("pcTip").classList.add("hide");
+var q = location.search || "";
+if (/[?&]setup=1/.test(q)) { startSetup(); return; }
+home();
+/* phones that already saved one: open Face ID right away */
+if (isPhone() && store("pk_has") === "1") signIn(true);
+})();
+</script>
+</body>
+</html>
