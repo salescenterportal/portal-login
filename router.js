@@ -7,7 +7,7 @@
   /* Work shoes (Dec 17 2026): SR Max store for Bimbo South Business Unit. Not a portal link. */
   var SHOES = "https://www.srmax.com/bimbosebu/storelogin";
   var p = String(location.pathname || "").replace(/^\/+/, "").replace(/^go(\/|$)/i, "").replace(/\/+$/, "").toLowerCase();
-  var to = EXEC;
+  var to = EXEC + (p === "" ? String(location.search || "") : ""); /* keep ?sq= / ?kp= style links on the plain domain */
   if (/^(clock|timeclock|time-clock)$/.test(p)) to = EXEC + "?go=clock";
   else if (/^(ov|variance|ordervariance|order-variance)$/.test(p)) to = EXEC + "?go=itemvariance";
   else if (/^(shoes|shoe|srmax|sr-max|zapatos)$/.test(p)) to = SHOES;
