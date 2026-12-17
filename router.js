@@ -4,10 +4,13 @@
    salescenterportal.com/<path>  ->  login.salescenterportal.com/go/<path>  ->  portal */
 (function () {
   var EXEC = "https://script.google.com/macros/s/AKfycbxqMn8omq30M5JXTsOBAiLntA3wLpknYdorZ7QzmQW3FybWPQpeExfrDxwspv1cbx4IbQ/exec";
+  /* Work shoes (Dec 17 2026): SR Max store for Bimbo South Business Unit. Not a portal link. */
+  var SHOES = "https://www.srmax.com/bimbosebu/storelogin";
   var p = String(location.pathname || "").replace(/^\/+/, "").replace(/^go(\/|$)/i, "").replace(/\/+$/, "").toLowerCase();
   var to = EXEC;
   if (/^(clock|timeclock|time-clock)$/.test(p)) to = EXEC + "?go=clock";
   else if (/^(ov|variance|ordervariance|order-variance)$/.test(p)) to = EXEC + "?go=itemvariance";
+  else if (/^(shoes|shoe|srmax|sr-max|zapatos)$/.test(p)) to = SHOES;
   window.SCP_GO_TO = to;
   if (!window.SCP_GO_TEST) location.replace(to);
 })();
