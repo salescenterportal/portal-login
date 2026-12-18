@@ -6,6 +6,10 @@
 <meta name="robots" content="noindex">
 <title>Portal Sign In</title>
 <meta name="theme-color" content="#0b2a5b">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Portal">
 <style>
 :root{--navy:#0b2a5b;--green:#14843b;--green2:#0f6d30;--grey:#e9edf2;--ink:#1b1f24;--muted:#56606b;--bg:#f6f8fb;--card:#fff;--red:#b3261e}
 *{box-sizing:border-box}
@@ -34,6 +38,11 @@ input.pin:focus{outline:3px solid var(--navy);border-color:var(--navy)}
 @keyframes s{to{transform:rotate(360deg)}}
 .hide{display:none}
 .center{text-align:center}
+#a2h{margin-top:16px}
+#a2h .step{display:flex;gap:12px;align-items:center;border:1px solid #d7dde8;border-radius:12px;padding:10px 12px;margin:0 0 10px;background:#fff}
+#a2h .num{flex:0 0 38px;height:38px;border-radius:19px;background:var(--navy);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+#a2h .pic{flex:0 0 56px;height:56px;border-radius:12px;background:var(--grey);display:flex;align-items:center;justify-content:center}
+#a2h .txt{flex:1;font-size:17px;font-weight:700;line-height:1.3}
 </style>
 </head>
 <body>
@@ -81,6 +90,12 @@ input.pin:focus{outline:3px solid var(--navy);border-color:var(--navy)}
   <section id="vNo" class="card hide">
     <p class="msg" data-t="noSupport"></p>
     <a class="big navy center" style="text-decoration:none" href="https://salescenterportal.com/" data-t="usePin"></a>
+  </section>
+
+  <!-- put this page on the phone home screen (portal v1390) -->
+  <section id="a2h" class="card hide">
+    <button id="a2hOpen" class="big alt" type="button"><span class="ico">📲</span><span id="a2hTitle"></span></button>
+    <div id="a2hSteps" class="hide"></div>
   </section>
 </main>
 <script>
@@ -459,6 +474,60 @@ devLoad().then(function(rec){
   /* phones that already saved a passkey: open Face ID right away */
   if (!DEV && CAN_PK && isPhone() && store("pk_has") === "1") signIn(true);
 });
+})();
+</script>
+<script>
+/* v1390 (Dec 18 2026): "Put the portal on my phone". Shown on phones only, not when opened from the home screen icon,
+   and not after the person taps Done. Opening from the icon (start_url ?src=icon) also counts as Done. */
+(function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function st(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch(e){ return null; } }
+  var ua = navigator.userAgent || "";
+  var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var android = /Android/i.test(ua);
+  var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  if (/[?&]src=icon\b/.test(location.search)) st("a2h_done", "1");
+  var forced = /[?&]a2h=1\b/.test(location.search);
+  if (standalone || (!ios && !android) || (st("a2h_done") === "1" && !forced)) return;
+  var SV = {
+    share: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1e6fd9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-2"/><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/></svg>',
+    add: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1b1f24" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
+    dots: '<svg width="36" height="36" viewBox="0 0 24 24" fill="#1b1f24"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>',
+    ok: '<b style="color:#1e6fd9">Add</b>',
+    icon: '<img src="/icon-180.png" width="44" height="44" alt="" style="border-radius:10px">'
+  };
+  var T = {
+    en: { title: "Put the portal on my phone", s1i: "Tap the Share button (square with an arrow) at the bottom of Safari.", s2i: "Scroll down. Tap “Add to Home Screen”.", s3i: "Tap “Add” at the top right.",
+          s1a: "Tap the 3 dots at the top right of Chrome.", s2a: "Tap “Add to Home screen” (or “Install app”).", s3a: "Tap “Add”. Tap “Add” again if it asks.",
+          s4: "Done. Next time, tap the Portal icon on your phone.", done: "✅ Done, it is on my phone" },
+    es: { title: "Poner el portal en mi teléfono", s1i: "Toque Compartir (cuadro con flecha) abajo en Safari.", s2i: "Baje. Toque “Agregar a inicio”.", s3i: "Toque “Agregar” arriba a la derecha.",
+          s1a: "Toque los 3 puntos arriba a la derecha en Chrome.", s2a: "Toque “Agregar a pantalla principal” (o “Instalar”).", s3a: "Toque “Agregar”. Otra vez si pregunta.",
+          s4: "Listo. La próxima vez toque el ícono Portal en su teléfono.", done: "✅ Listo, ya está en mi teléfono" }
+  };
+  function L(){ return (document.documentElement.lang === "es") ? T.es : T.en; }
+  function step(n, pic, txt){ return '<div class="step"><div class="num">' + n + '</div><div class="pic">' + pic + '</div><div class="txt">' + txt + '</div></div>'; }
+  function draw(){
+    var t = L();
+    $("a2hTitle").textContent = t.title;
+    $("a2hSteps").innerHTML = (ios
+      ? step(1, SV.share, t.s1i) + step(2, SV.add, t.s2i) + step(3, SV.ok, t.s3i)
+      : step(1, SV.dots, t.s1a) + step(2, SV.add, t.s2a) + step(3, SV.ok, t.s3a)) +
+      step(4, SV.icon, t.s4) + '<button id="a2hDone" class="big navy" type="button">' + t.done + '</button>';
+    $("a2hDone").onclick = function(){ st("a2h_done", "1"); $("a2h").classList.add("hide"); };
+  }
+  function vis(){
+    var onStart = ["vStart", "vDev", "vNo"].some(function(id){ var e = $(id); return e && !e.classList.contains("hide"); });
+    $("a2h").classList.toggle("hide", !onStart);
+  }
+  $("a2hOpen").onclick = function(){ $("a2hSteps").classList.toggle("hide"); };
+  draw(); vis();
+  if (forced) $("a2hSteps").classList.remove("hide");
+  $("lang").addEventListener("click", function(){ setTimeout(draw, 0); });
+  if (window.MutationObserver){
+    var mo = new MutationObserver(vis);
+    ["vStart", "vDev", "vNo"].forEach(function(id){ if ($(id)) mo.observe($(id), { attributes: true, attributeFilter: ["class"] }); });
+  }
 })();
 </script>
 </body>
