@@ -10,6 +10,7 @@
   var to = EXEC + (p === "" ? String(location.search || "") : ""); /* keep ?sq= / ?kp= style links on the plain domain */
   if (/^(clock|timeclock|time-clock)$/.test(p)) to = EXEC + "?go=clock";
   else if (/^(ov|variance|ordervariance|order-variance)$/.test(p)) to = EXEC + "?go=itemvariance";
+  else if (/^(safety|seguridad|firma|signoff|sign-off)$/.test(p)) to = EXEC + "?sd=month"; /* Dec 30 2026: monthly safety sign-off */
   else if (/^(shoes|shoe|srmax|sr-max|zapatos)$/.test(p)) to = SHOES;
   window.SCP_GO_TO = to;
   if (!window.SCP_GO_TEST) location.replace(to);
