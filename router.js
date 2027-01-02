@@ -11,6 +11,7 @@
   if (/^(clock|timeclock|time-clock)$/.test(p)) to = EXEC + "?go=clock";
   else if (/^(ov|variance|ordervariance|order-variance)$/.test(p)) to = EXEC + "?go=itemvariance";
   else if (/^(shoes|shoe|srmax|sr-max|zapatos)$/.test(p)) to = SHOES;
+  else if (/^(alert|alerta)$/.test(p)) to = location.origin + "/alert/"; /* emergency alert page (v1513) */
   window.SCP_GO_TO = to;
   if (!window.SCP_GO_TEST) location.replace(to);
 })();

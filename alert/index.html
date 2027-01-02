@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Send an alert</title>
+<meta name="theme-color" content="#0b2a5b">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#f6f8fb;color:#1b1f24;font:18px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:#0b2a5b;color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{margin:0;font-size:20px;color:#fff}
+#lang{background:#fff;color:#0b2a5b;border:0;border-radius:10px;padding:10px 12px;font-size:16px;font-weight:700}
+main{max-width:480px;margin:0 auto;padding:16px}
+.n911{display:block;background:#fff;border:2px solid #b3261e;color:#b3261e;border-radius:12px;padding:12px;font-weight:700;text-align:center;text-decoration:none;margin-bottom:16px}
+.card{background:#fff;border-radius:16px;padding:18px 16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+label{display:block;font-weight:700;margin-bottom:14px}
+input,select{display:block;width:100%;font-size:20px;padding:13px;border:2px solid #9aa5b1;border-radius:12px;margin-top:4px;background:#fff;color:#1b1f24;font-family:inherit}
+input:focus,select:focus{outline:3px solid #0b2a5b}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pick{border:2px solid #0b2a5b;border-radius:12px;padding:10px 6px;min-height:92px;background:#fff;color:#0b2a5b;font:inherit;font-size:17px;line-height:1.2;font-weight:700;text-align:center}
+.pick i{display:block;font-style:normal;font-size:26px;margin-bottom:4px}
+.pick:last-child{grid-column:1/-1}
+.ban{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-height:78px;padding:12px 14px;border-width:3px;background:#ffe58a;font-size:22px;font-weight:800;text-align:left}
+.ban i{font-size:34px;margin:0}
+.pick[aria-pressed="true"]{background:#0b2a5b;color:#fff}
+#to{background:#0b2a5b;color:#fff;border-radius:12px;padding:12px;margin:0 0 14px;font-weight:700}
+#picks{margin-bottom:14px}#picks>b{display:block;margin-bottom:6px}
+button.big{display:block;width:100%;border:0;border-radius:16px;padding:24px 14px;font-size:25px;font-weight:800;color:#fff;background:#b3261e}
+button.alt{background:#e9edf2;color:#1b1f24;font-size:20px;padding:16px;margin-top:14px}
+#out{text-align:center}
+#big{font-size:56px;line-height:1.2}
+#ttl{font-size:24px;font-weight:800;margin:6px 0}
+#sms{display:block;background:#0b2a5b;color:#fff;border-radius:14px;padding:18px;font-size:21px;font-weight:700;text-decoration:none;margin-top:14px}
+#err{color:#b3261e;font-weight:700;min-height:1.4em;margin:0 0 6px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header><h1 id="h"></h1><button id="lang" type="button">Español</button></header>
+<main>
+  <a class="n911" href="tel:911" data-t="n911"></a>
+  <form id="f" class="card" novalidate>
+    <label><span data-t="tel"></span><input id="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20"></label>
+    <label><span data-t="name"></span><input id="name" autocomplete="name" maxlength="60"></label>
+    <label id="ctrBox" class="hide"><span data-t="ctr"></span><select id="ctr"><option value=""></option></select></label>
+    <div id="picks"><b data-t="about"></b>
+      <div id="grid">
+        <button type="button" class="pick ban" aria-pressed="false" data-k="Scintilla (Volt) app" data-c="volt"><i>📱</i><span data-t="volt"></span></button>
+        <button type="button" class="pick ban" aria-pressed="false" data-k="Project Rise (AS400 replacement)" data-c="rise"><i>💻</i><span data-t="rise"></span></button>
+        <button type="button" class="pick ban" aria-pressed="false" data-k="Overtime request" data-c="ot"><i>⏰</i><span data-t="ot"></span></button>
+        <button type="button" class="pick" aria-pressed="false" data-k="Someone hurt or accident" data-c="hurt"><i>🚑</i><span data-t="hurt"></span></button>
+        <button type="button" class="pick" aria-pressed="false" data-k="Bread truck late or missing" data-c="late"><i>🚛</i><span data-t="late"></span></button>
+        <button type="button" class="pick" aria-pressed="false" data-k="Not enough people to load" data-c="crew"><i>👥</i><span data-t="crew"></span></button>
+        <button type="button" class="pick" aria-pressed="false" data-k="Route truck broke down" data-c="broke"><i>🔧</i><span data-t="broke"></span></button>
+        <button type="button" class="pick" aria-pressed="false" data-k="Locked out, alarm or break-in" data-c="lock"><i>🔒</i><span data-t="lock"></span></button>
+        <button type="button" class="pick" aria-pressed="false" data-k="Power or systems down" data-c="power"><i>⚡</i><span data-t="power"></span></button>
+        <button type="button" class="pick" aria-pressed="false" data-k="Something else" data-c="other"><i>❓</i><span data-t="other"></span></button>
+      </div>
+    </div>
+    <label><span data-t="msg"></span><input id="msg" maxlength="350" autocomplete="off"></label>
+    <p id="to" aria-live="polite"></p>
+    <p id="err" role="alert"></p>
+    <button class="big" type="submit">🚨 <span id="go"></span></button>
+  </form>
+  <section id="out" class="card hide" aria-live="assertive">
+    <div id="big"></div><p id="ttl"></p><p id="sub"></p>
+    <a id="sms" class="hide" href="sms:+12394537353?&amp;body=SOS" data-t="sms"></a>
+    <button id="again" class="big alt hide" type="button"></button>
+  </section>
+</main>
+<script>
+(function(){
+"use strict";
+var API = window.ALB_API || "https://script.google.com/macros/s/AKfycbxqMn8omq30M5JXTsOBAiLntA3wLpknYdorZ7QzmQW3FybWPQpeExfrDxwspv1cbx4IbQ/exec?pk=1";
+var WAIT = window.ALB_WAIT || 3000, POLL = window.ALB_POLL || 10000;
+var T = {
+  en:{h:"Send an alert",hB:"Alert Brian (Admin)",n911:"Someone in danger? Call 911 first.",name:"Your name (skip if you are in the portal)",tel:"Your phone number",about:"What is it about? (tap one, or skip)",hurt:"Someone hurt or accident",late:"Bread truck late or missing",crew:"Not enough people to load",broke:"Route truck broke down",lock:"Locked out, alarm or break-in",power:"Power or systems down",ot:"Overtime request",volt:"Scintilla (Volt) app issue",rise:"Project Rise (AS400 replacement)",other:"Something else",msg:"What is wrong? (you can skip this)",go:"ALERT BRIAN (ADMIN) NOW",go2:"SEND ALERT NOW",goL:"ALERT THE {c} LEADER NOW",ctr:"Your sales center (skip if you are in the portal)",pickCtr:"Tap to pick",to0:"Goes to Brian.",to3:"Goes to Brian, your sales center leader, right away.",to4:"{c} has no leader in the portal yet, so this goes to Brian right away.",to2:"Goes to your sales center leader. Not in the portal? Pick your sales center above.",toL:"Goes to the {c} sales center leader. No answer in 5 minutes: your operations sales leader and Brian too.",needTel:"Type your 10 digit phone number.",
+    sending:"Sending…",stay:"Keep this page open.",sent:"Alert sent",ring:"Brian’s phone is going off now. Keep this page open to see when he gets it.",ringText:"Brian is getting a text and a phone call now.",seen:"Brian got it",seenSub:"He saw your alert.",noSee:"Brian has not tapped it yet. The portal is calling and texting him too.",
+    ring2:"We are alerting your leaders now. Keep this page open to see when somebody gets it.",seen2:"Somebody got it",seenSub2:"They saw your alert and have your number.",noSee2:"Nobody has answered yet. We are still trying. In danger? Call 911.",
+    bad:"NOT sent",badSub:"Try again, or text SOS.",sms:"Text SOS to 239-453-7353",retry:"Try again",more:"Send another alert",lang:"Español"},
+  es:{h:"Enviar un aviso",hB:"Avisar a Brian (Admin)",n911:"¿Alguien en peligro? Llame primero al 911.",name:"Su nombre (siga si ya está en el portal)",tel:"Su número de teléfono",about:"¿De qué se trata? (toque uno, o siga)",hurt:"Herido o accidente",late:"Camión del pan tarde o no llegó",crew:"Falta gente para cargar",broke:"Camión de ruta dañado",lock:"Sin llave, alarma o robo",power:"Sin luz o sistemas caídos",ot:"Pedir tiempo extra",volt:"Problema con Scintilla (Volt)",rise:"Project Rise (reemplazo del AS400)",other:"Otra cosa",msg:"¿Qué pasa? (puede dejarlo vacío)",go:"AVISAR A BRIAN (ADMIN) AHORA",go2:"ENVIAR AVISO AHORA",goL:"AVISAR AL LÍDER DE {c} AHORA",ctr:"Su centro de ventas (siga si ya está en el portal)",pickCtr:"Toque para escoger",to0:"Le llega a Brian.",to3:"Le llega a Brian, su líder del centro, ahora mismo.",to4:"{c} todavía no tiene líder en el portal, así que le llega a Brian ahora mismo.",to2:"Le llega a su líder del centro. ¿No está en el portal? Escoja su centro arriba.",toL:"Le llega al líder de {c}. Si no contesta en 5 minutos, también a su líder de operaciones y a Brian.",needTel:"Escriba su teléfono de 10 números.",
+    sending:"Enviando…",stay:"No cierre esta página.",sent:"Aviso enviado",ring:"El teléfono de Brian está sonando. Deje esta página abierta para ver cuando lo reciba.",ringText:"Brian está recibiendo un texto y una llamada.",seen:"Brian lo recibió",seenSub:"Ya vio su aviso.",noSee:"Brian todavía no lo ha tocado. El portal también lo llama y le manda texto.",
+    ring2:"Estamos avisando a sus líderes ahora. Deje esta página abierta para ver cuando alguien lo reciba.",seen2:"Alguien lo recibió",seenSub2:"Ya vieron su aviso y tienen su número.",noSee2:"Nadie ha contestado todavía. Seguimos tratando. ¿Hay peligro? Llame al 911.",
+    bad:"NO se envió",badSub:"Intente otra vez, o mande SOS por texto.",sms:"Mande SOS al 239-453-7353",retry:"Intentar otra vez",more:"Enviar otro aviso",lang:"English"}
+};
+function $(i){ return document.getElementById(i); }
+function get(k){ try { return localStorage.getItem(k) || ""; } catch(e){ return ""; } }
+function put(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+var topic = "", code = "", lead = {}, lang = (/[?&]lang=(en|es)\b/.exec(location.search) || [])[1] || get("albLang") || (/^es/i.test(navigator.language || "") ? "es" : "en"), view = null, id = "", run = 0;
+function t(k){ return T[lang][k]; }
+function paint(){
+  document.documentElement.lang = lang; $("lang").textContent = t("lang");
+  [].forEach.call(document.querySelectorAll("[data-t]"), function(n){ n.textContent = t(n.getAttribute("data-t")); });
+  var c = $("ctr").value, w = who(), f = function(k, v){ return t(k).replace("{c}", v); }; document.title = $("h").textContent = t(brian() ? "hB" : "h");
+  $("to").textContent = f({v:"to0", b:"to3", n:"to4", L:"toL", x:"to2"}[w], c); $("go").textContent = f({v:"go", b:"go", n:"go2", L:"goL", x:"go2"}[w], c.toUpperCase()); $("ctr").options[0].textContent = t("pickCtr");
+  if (!view) return;
+  $("big").textContent = view.i; $("ttl").textContent = t(view.t); $("sub").textContent = t(view.s);
+  $("sms").classList.toggle("hide", !view.sms); $("again").classList.toggle("hide", !view.b); if (view.b) $("again").textContent = t(view.b);
+}
+function show(i, ttl, s, b, sms){ view = {i:i, t:ttl, s:s, b:b, sms:sms}; $("f").classList.add("hide"); $("out").classList.remove("hide"); paint(); }
+/* who gets it, same rule as the portal: v = Volt or Project Rise (Brian), b = Brian leads that center, n = no leader there yet (Brian), L = that center's leader, x = no center picked */
+function who(){ var c = $("ctr").value; return /^(volt|rise)$/.test(code) ? "v" : !c ? "x" : lead[c] || "L"; }
+function brian(){ return /[vb]/.test(who()); }
+function pick(k){ topic = k; code = ""; [].forEach.call(document.querySelectorAll(".pick"), function(n){ var on = !!k && n.getAttribute("data-k") === k; if (on) code = n.getAttribute("data-c"); n.setAttribute("aria-pressed", String(on)); }); paint(); }
+function centers(L){
+  if (!L || !L.length) return; var was = $("ctr").value || get("albCtr"); while ($("ctr").options.length > 1) $("ctr").remove(1);
+  L.forEach(function(c){ var o = document.createElement("option"); o.value = o.textContent = c; $("ctr").appendChild(o); }); if (L.indexOf(was) >= 0) $("ctr").value = was; $("ctrBox").classList.remove("hide");
+}
+function newId(){ var a = new Uint8Array(12), s = ""; crypto.getRandomValues(a); for (var i = 0; i < 12; i++) s += ("0" + a[i].toString(16)).slice(-2); return s; }
+function call(o){
+  var c = window.AbortController ? new AbortController() : null, w = c && setTimeout(function(){ c.abort(); }, 45000);
+  return fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(o), redirect:"follow", cache:"no-store", signal:c ? c.signal : undefined})
+    .then(function(r){ clearTimeout(w); if (!r.ok) throw 0; return r.json(); });
+}
+function send(){
+  var me = ++run, n = 0, two = /[Lx]/.test(who()) ? "2" : "", o = {a:"albGo", id:id, top:code, ctr:$("ctr").value, name:$("name").value.trim(), tel:$("tel").value.trim(), msg:[topic, $("msg").value.trim()].filter(Boolean).join(": ")};
+  show("📡", "sending", "stay");
+  function fail(){ show("⚠️", "bad", "badSub", "retry", true); }
+  function next(){ if (me !== run) return; if (++n < 6) setTimeout(go, WAIT); else fail(); }
+  function go(){
+    call(o).then(function(r){
+      if (me !== run) return;
+      if (r && r.ok){ show("🚨", "sent", r.push ? "ring" + two : "ringText", "more"); if (r.push) watch(me, 0, two); }
+      else if (r && /^(limit|off)$/.test(r.why)) fail(); else next();
+    }, next);
+  }
+  go();
+}
+function watch(me, n, two){
+  setTimeout(function(){
+    if (me !== run) return;
+    call({a:"albSee", id:id}).then(function(r){
+      if (me !== run) return;
+      if (r && r.seen) show("✅", "seen" + two, "seenSub" + two, "more");
+      else { if (n === 34) show("🚨", "sent", "noSee" + two, "more"); if (n < 90) watch(me, n + 1, two); }
+    }, function(){ if (n < 90) watch(me, n + 1, two); });
+  }, POLL);
+}
+[].forEach.call(document.querySelectorAll(".pick"), function(n){ n.onclick = function(){ var k = n.getAttribute("data-k"); pick(topic === k ? "" : k); }; });
+$("lang").onclick = function(){ lang = lang === "en" ? "es" : "en"; put("albLang", lang); $("err").textContent = ""; paint(); };
+$("ctr").onchange = paint;
+$("f").oninput = function(){ $("err").textContent = ""; };
+$("f").onsubmit = function(e){
+  e.preventDefault(); var n = $("name").value.trim(), d = $("tel").value.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+  if (d.length !== 10){ $("err").textContent = t("needTel"); $("tel").focus(); return; }
+  $("err").textContent = ""; put("albName", n); put("albTel", $("tel").value.trim()); put("albCtr", $("ctr").value); id = newId(); send();
+};
+$("again").onclick = function(){ if (view.b === "retry") return send(); run++; view = null; $("msg").value = ""; pick(""); $("out").classList.add("hide"); $("f").classList.remove("hide"); };
+$("name").value = get("albName"); $("tel").value = get("albTel"); paint();
+try { lead = JSON.parse(get("albLead") || "{}"); centers(JSON.parse(get("albCtrs") || "[]")); paint(); } catch(e){}
+call({a:"albCtr"}).then(function(r){ if (r && r.ok && r.c){ lead = r.l || {}; put("albCtrs", JSON.stringify(r.c)); put("albLead", JSON.stringify(lead)); centers(r.c); paint(); } }, function(){});
+})();
+</script>
+</body>
+</html>
