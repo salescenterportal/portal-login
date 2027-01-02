@@ -290,6 +290,9 @@ function fail(e, again){
 function goPin(){ location.href = PIN_URL; }
 function goPortal(url){
   if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_\-]+\/exec\?kp=[a-f0-9]{40}&pkv=1$/.test(String(url)) && !window.PK_TEST) return fail({ why: "url" });
+  /* came from salescenterportal.com/merch in the last 10 minutes: go back to Merchandising */
+  var gm = Number(store("scpGoMerch")) || 0;
+  if (gm){ store("scpGoMerch", "0"); if (Math.abs(Date.now() - gm) < 600000) url += "&go=merch"; }
   location.replace(url);
 }
 
