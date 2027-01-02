@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Alert Brian</title>
+<meta name="theme-color" content="#0b2a5b">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#f6f8fb;color:#1b1f24;font:18px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:#0b2a5b;color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{margin:0;font-size:20px;color:#fff}
+#lang{background:#fff;color:#0b2a5b;border:0;border-radius:10px;padding:10px 12px;font-size:16px;font-weight:700}
+main{max-width:480px;margin:0 auto;padding:16px}
+.n911{display:block;background:#fff;border:2px solid #b3261e;color:#b3261e;border-radius:12px;padding:12px;font-weight:700;text-align:center;text-decoration:none;margin-bottom:16px}
+.card{background:#fff;border-radius:16px;padding:18px 16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+label{display:block;font-weight:700;margin-bottom:14px}
+input{display:block;width:100%;font-size:20px;padding:13px;border:2px solid #9aa5b1;border-radius:12px;margin-top:4px;background:#fff;color:#1b1f24;font-family:inherit}
+input:focus{outline:3px solid #0b2a5b}
+button.big{display:block;width:100%;border:0;border-radius:16px;padding:24px 14px;font-size:25px;font-weight:800;color:#fff;background:#b3261e}
+button.alt{background:#e9edf2;color:#1b1f24;font-size:20px;padding:16px;margin-top:14px}
+#out{text-align:center}
+#big{font-size:56px;line-height:1.2}
+#ttl{font-size:24px;font-weight:800;margin:6px 0}
+#sms{display:block;background:#0b2a5b;color:#fff;border-radius:14px;padding:18px;font-size:21px;font-weight:700;text-decoration:none;margin-top:14px}
+#err{color:#b3261e;font-weight:700;min-height:1.4em;margin:0 0 6px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header><h1 data-t="h"></h1><button id="lang" type="button">Español</button></header>
+<main>
+  <a class="n911" href="tel:911" data-t="n911"></a>
+  <form id="f" class="card" novalidate>
+    <label><span data-t="name"></span><input id="name" autocomplete="name" maxlength="60"></label>
+    <label><span data-t="tel"></span><input id="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20"></label>
+    <label><span data-t="msg"></span><input id="msg" maxlength="400" autocomplete="off"></label>
+    <p id="err" role="alert"></p>
+    <button class="big" type="submit">🚨 <span data-t="go"></span></button>
+  </form>
+  <section id="out" class="card hide" aria-live="assertive">
+    <div id="big"></div><p id="ttl"></p><p id="sub"></p>
+    <a id="sms" class="hide" href="sms:+12394537353?&amp;body=SOS" data-t="sms"></a>
+    <button id="again" class="big alt hide" type="button"></button>
+  </section>
+</main>
+<script>
+(function(){
+"use strict";
+var API = window.ALB_API || "https://script.google.com/macros/s/AKfycbxqMn8omq30M5JXTsOBAiLntA3wLpknYdorZ7QzmQW3FybWPQpeExfrDxwspv1cbx4IbQ/exec?pk=1";
+var WAIT = window.ALB_WAIT || 3000, POLL = window.ALB_POLL || 10000;
+var T = {
+  en:{h:"Alert Brian",n911:"Someone in danger? Call 911 first.",name:"Your name",tel:"Your phone number",msg:"What is wrong? (you can skip this)",go:"ALERT BRIAN NOW",needName:"Type your name first.",needTel:"Type your 10 digit phone number.",
+    sending:"Sending…",stay:"Keep this page open.",sent:"Alert sent",ring:"Brian’s phone is going off now. Keep this page open to see when he gets it.",ringText:"Brian is getting a text and a phone call now.",seen:"Brian got it",seenSub:"He saw your alert.",noSee:"Brian has not tapped it yet. The portal is calling and texting him too.",
+    bad:"NOT sent",badSub:"Try again, or text SOS.",sms:"Text SOS to 239-453-7353",retry:"Try again",more:"Send another alert",lang:"Español"},
+  es:{h:"Avisar a Brian",n911:"¿Alguien en peligro? Llame primero al 911.",name:"Su nombre",tel:"Su número de teléfono",msg:"¿Qué pasa? (puede dejarlo vacío)",go:"AVISAR A BRIAN AHORA",needName:"Primero escriba su nombre.",needTel:"Escriba su teléfono de 10 números.",
+    sending:"Enviando…",stay:"No cierre esta página.",sent:"Aviso enviado",ring:"El teléfono de Brian está sonando. Deje esta página abierta para ver cuando lo reciba.",ringText:"Brian está recibiendo un texto y una llamada.",seen:"Brian lo recibió",seenSub:"Ya vio su aviso.",noSee:"Brian todavía no lo ha tocado. El portal también lo llama y le manda texto.",
+    bad:"NO se envió",badSub:"Intente otra vez, o mande SOS por texto.",sms:"Mande SOS al 239-453-7353",retry:"Intentar otra vez",more:"Enviar otro aviso",lang:"English"}
+};
+function $(i){ return document.getElementById(i); }
+function get(k){ try { return localStorage.getItem(k) || ""; } catch(e){ return ""; } }
+function put(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+var lang = get("albLang") || (/^es/i.test(navigator.language || "") ? "es" : "en"), view = null, id = "", run = 0;
+function t(k){ return T[lang][k]; }
+function paint(){
+  document.documentElement.lang = lang; document.title = t("h"); $("lang").textContent = t("lang");
+  [].forEach.call(document.querySelectorAll("[data-t]"), function(n){ n.textContent = t(n.getAttribute("data-t")); });
+  if (!view) return;
+  $("big").textContent = view.i; $("ttl").textContent = t(view.t); $("sub").textContent = t(view.s);
+  $("sms").classList.toggle("hide", !view.sms); $("again").classList.toggle("hide", !view.b); if (view.b) $("again").textContent = t(view.b);
+}
+function show(i, ttl, s, b, sms){ view = {i:i, t:ttl, s:s, b:b, sms:sms}; $("f").classList.add("hide"); $("out").classList.remove("hide"); paint(); }
+function newId(){ var a = new Uint8Array(12), s = ""; crypto.getRandomValues(a); for (var i = 0; i < 12; i++) s += ("0" + a[i].toString(16)).slice(-2); return s; }
+function call(o){
+  var c = window.AbortController ? new AbortController() : null, w = c && setTimeout(function(){ c.abort(); }, 45000);
+  return fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(o), redirect:"follow", cache:"no-store", signal:c ? c.signal : undefined})
+    .then(function(r){ clearTimeout(w); if (!r.ok) throw 0; return r.json(); });
+}
+function send(){
+  var me = ++run, n = 0, o = {a:"albGo", id:id, name:$("name").value.trim(), tel:$("tel").value.trim(), msg:$("msg").value.trim()};
+  show("📡", "sending", "stay");
+  function fail(){ show("⚠️", "bad", "badSub", "retry", true); }
+  function next(){ if (me !== run) return; if (++n < 6) setTimeout(go, WAIT); else fail(); }
+  function go(){
+    call(o).then(function(r){
+      if (me !== run) return;
+      if (r && r.ok){ show("🚨", "sent", r.push ? "ring" : "ringText", "more"); if (r.push) watch(me, 0); }
+      else if (r && /^(limit|off)$/.test(r.why)) fail(); else next();
+    }, next);
+  }
+  go();
+}
+function watch(me, n){
+  setTimeout(function(){
+    if (me !== run) return;
+    call({a:"albSee", id:id}).then(function(r){
+      if (me !== run) return;
+      if (r && r.seen) show("✅", "seen", "seenSub", "more");
+      else { if (n === 34) show("🚨", "sent", "noSee", "more"); if (n < 90) watch(me, n + 1); }
+    }, function(){ if (n < 90) watch(me, n + 1); });
+  }, POLL);
+}
+$("lang").onclick = function(){ lang = lang === "en" ? "es" : "en"; put("albLang", lang); $("err").textContent = ""; paint(); };
+$("f").onsubmit = function(e){
+  e.preventDefault(); var n = $("name").value.trim(), d = $("tel").value.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+  if (!n){ $("err").textContent = t("needName"); $("name").focus(); return; }
+  if (d.length !== 10){ $("err").textContent = t("needTel"); $("tel").focus(); return; }
+  $("err").textContent = ""; put("albName", n); put("albTel", $("tel").value.trim()); id = newId(); send();
+};
+$("again").onclick = function(){ if (view.b === "retry") return send(); run++; view = null; $("msg").value = ""; $("out").classList.add("hide"); $("f").classList.remove("hide"); };
+$("name").value = get("albName"); $("tel").value = get("albTel"); paint();
+})();
+</script>
+</body>
+</html>
