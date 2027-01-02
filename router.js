@@ -10,6 +10,10 @@
   var to = EXEC + (p === "" ? String(location.search || "") : ""); /* keep ?sq= / ?kp= style links on the plain domain */
   if (/^(clock|timeclock|time-clock)$/.test(p)) to = EXEC + "?go=clock";
   else if (/^(ov|variance|ordervariance|order-variance)$/.test(p)) to = EXEC + "?go=itemvariance";
+  else if (/^(merchandising|shippers|shipper|displays|display)$/.test(p)) { /* Merchandising: enter shippers and displays (v1516) */
+    to = EXEC + "?go=merch";
+    try { localStorage.setItem("scpGoMerch", String(Date.now())); } catch (e) {} /* so Face ID sign-in comes back to it */
+  }
   else if (/^(shoes|shoe|srmax|sr-max|zapatos)$/.test(p)) to = SHOES;
   else if (/^(alert|alerta)$/.test(p)) to = location.origin + "/alert/"; /* emergency alert page (v1513) */
   window.SCP_GO_TO = to;
