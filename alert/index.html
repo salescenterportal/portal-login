@@ -113,6 +113,7 @@ function watch(me, n){
 }
 [].forEach.call(document.querySelectorAll(".pick"), function(n){ n.onclick = function(){ var k = n.getAttribute("data-k"); pick(topic === k ? "" : k); }; });
 $("lang").onclick = function(){ lang = lang === "en" ? "es" : "en"; put("albLang", lang); $("err").textContent = ""; paint(); };
+$("f").oninput = function(){ $("err").textContent = ""; };
 $("f").onsubmit = function(e){
   e.preventDefault(); var n = $("name").value.trim(), d = $("tel").value.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
   if (!n){ $("err").textContent = t("needName"); $("name").focus(); return; }
