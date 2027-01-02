@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Reply</title>
+<meta name="theme-color" content="#0b2a5b">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#f6f8fb;color:#1b1f24;font:18px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:#0b2a5b;color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{margin:0;font-size:22px;color:#fff}
+#lang{background:#fff;color:#0b2a5b;border:0;border-radius:10px;padding:10px 12px;font-size:16px;font-weight:700}
+main{max-width:480px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:16px;padding:18px 16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+#said{white-space:pre-wrap;overflow-wrap:anywhere;font-size:20px;margin:0 0 16px}
+#said b{display:block;color:#1a6b33;margin-bottom:6px}
+#btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+#btns button{min-height:76px;border:0;border-radius:14px;background:#0b2a5b;color:#fff;font:inherit;font-size:24px;font-weight:800}
+#btns button:only-child{grid-column:1/-1}
+label{display:block;font-weight:700}
+textarea{display:block;width:100%;font:inherit;font-size:20px;padding:13px;border:2px solid #9aa5b1;border-radius:12px;margin:4px 0 12px;background:#fff;color:#1b1f24;min-height:92px}
+textarea:focus,button:focus-visible{outline:3px solid #f2b705}
+.send{display:block;width:100%;border:0;border-radius:16px;padding:20px 14px;font:inherit;font-size:24px;font-weight:800;color:#fff;background:#1a6b33}
+button:disabled{opacity:.55}
+#err{color:#b3261e;font-weight:700;margin:0 0 10px}
+#sms{display:block;background:#0b2a5b;color:#fff;border-radius:14px;padding:18px;font-size:21px;font-weight:700;text-align:center;text-decoration:none;margin-top:14px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header><h1 id="h"></h1><button id="lang" type="button"></button></header>
+<main>
+  <div class="card">
+    <p id="said" class="hide" aria-live="polite"></p>
+    <p id="err" class="hide" role="alert"></p>
+    <form id="f">
+      <div id="btns"></div>
+      <label><span id="lb"></span><textarea id="m" maxlength="320"></textarea></label>
+      <button class="send" type="submit" id="go"></button>
+    </form>
+    <a id="sms" class="hide" href="sms:+12394537353"></a>
+  </div>
+</main>
+<script>
+(function(){
+"use strict";
+var API = window.PRX_API || "https://script.google.com/macros/s/AKfycbxqMn8omq30M5JXTsOBAiLntA3wLpknYdorZ7QzmQW3FybWPQpeExfrDxwspv1cbx4IbQ/exec?pk=1";
+var WAIT = window.PRX_WAIT || 3000;
+var T = {
+  en:{h:"Reply",lb:"Type your reply",go:"SEND",sending:"Sending…",sent:"✅ Sent",got:"The portal got your reply.",need:"Tap a button or type your reply first.",old:"This link is too old. Text your reply instead.",stop:"That word would stop all portal texts, so it was not sent. Use other words.",limit:"Too many replies. Text your reply instead.",bad:"NOT sent. Try again, or text your reply.",sms:"Text 239-453-7353",lang:"Español"},
+  es:{h:"Contestar",lb:"Escriba su respuesta",go:"ENVIAR",sending:"Enviando…",sent:"✅ Enviado",got:"El portal recibió su respuesta.",need:"Toque un botón o escriba su respuesta.",old:"Este enlace ya venció. Conteste por texto.",stop:"Esa palabra pararía todos los textos del portal, así que no se envió. Use otras palabras.",limit:"Demasiadas respuestas. Conteste por texto.",bad:"NO se envió. Intente otra vez, o conteste por texto.",sms:"Texto al 239-453-7353",lang:"English"}
+};
+function $(i){ return document.getElementById(i); }
+var tok = location.hash.slice(1), info = null, lang, btns = [], busy = false, err = "", said = null;
+try { info = JSON.parse(atob(tok.split(".")[0].replace(/-/g, "+").replace(/_/g, "/"))); } catch(e){}
+lang = info ? (info.l ? "es" : "en") : (/^es/i.test(navigator.language || "") ? "es" : "en");
+btns = info && Array.isArray(info.b) ? info.b : [];
+if (!info || !(info.x > Date.now())) err = "old";
+function t(k){ return T[lang][k]; }
+function paint(){
+  document.documentElement.lang = lang; document.title = $("h").textContent = t("h"); $("lang").textContent = t("lang"); $("lb").textContent = t("lb"); $("sms").textContent = t("sms");
+  $("go").textContent = t(busy ? "sending" : "go"); $("go").disabled = $("m").disabled = busy;
+  $("err").textContent = err ? t(err) : ""; $("err").classList.toggle("hide", !err);
+  $("sms").classList.toggle("hide", !/^(old|limit|bad)$/.test(err)); $("f").classList.toggle("hide", err === "old");
+  $("said").classList.toggle("hide", !said); $("said").textContent = "";
+  if (said){ var b = document.createElement("b"); b.textContent = t("sent"); $("said").appendChild(b); $("said").appendChild(document.createTextNode(said.length ? said.join("\n\n") : t("got"))); }
+  $("btns").textContent = ""; $("btns").classList.toggle("hide", !btns.length);
+  btns.forEach(function(x){ var n = document.createElement("button"); n.type = "button"; n.textContent = x; n.disabled = busy; n.onclick = function(){ send(String(x)); }; $("btns").appendChild(n); });
+}
+function newId(){ var a = new Uint8Array(12), s = ""; crypto.getRandomValues(a); for (var i = 0; i < 12; i++) s += ("0" + a[i].toString(16)).slice(-2); return s; }
+function call(o){
+  var c = window.AbortController ? new AbortController() : null, w = c && setTimeout(function(){ c.abort(); }, 60000);
+  return fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(o), redirect:"follow", cache:"no-store", signal:c ? c.signal : undefined})
+    .then(function(r){ clearTimeout(w); if (!r.ok) throw 0; return r.json(); });
+}
+function send(m){
+  if (busy) return; if (!m){ err = "need"; paint(); return; }
+  var n = 0, o = {a:"prxSay", t:tok, m:m, n:newId()}; busy = true; err = ""; said = null; paint();
+  function end(e){ busy = false; err = e; paint(); }
+  function next(){ if (++n < 10) setTimeout(go, WAIT); else end("bad"); } /* same id each time, so a retry never files twice */
+  function go(){
+    call(o).then(function(r){
+      if (r && r.ok){ said = r.say || []; btns = r.b || []; $("m").value = ""; end(""); }
+      else if (r && /^(old|stop|limit)$/.test(r.why)) end(r.why);
+      else if (r && r.why === "busy") next(); else end("bad");
+    }, next);
+  }
+  go();
+}
+$("lang").onclick = function(){ lang = lang === "en" ? "es" : "en"; paint(); };
+$("m").oninput = function(){ if (err === "need"){ err = ""; paint(); } };
+$("f").onsubmit = function(e){ e.preventDefault(); send($("m").value.trim()); };
+paint();
+})();
+</script>
+</body>
+</html>
