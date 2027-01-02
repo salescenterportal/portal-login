@@ -37,6 +37,9 @@ input.pin:focus{outline:3px solid var(--navy);border-color:var(--navy)}
 .spin{width:48px;height:48px;border:6px solid var(--grey);border-top-color:var(--navy);border-radius:50%;animation:s 1s linear infinite;margin:10px auto 16px}
 @keyframes s{to{transform:rotate(360deg)}}
 .hide{display:none}
+#albBtn{text-decoration:none;background:var(--red);color:#fff;border:3px solid #ffd000;margin-bottom:20px;animation:albP 1.2s ease-in-out infinite}
+@keyframes albP{0%,100%{background:#b3261e;box-shadow:0 0 0 0 rgba(214,31,20,.75)}50%{background:#e02b20;box-shadow:0 0 0 11px rgba(214,31,20,.22)}}
+@media (prefers-reduced-motion:reduce){#albBtn{animation:none}}
 .center{text-align:center}
 #a2h{margin-top:16px}
 #a2h .step{display:flex;gap:12px;align-items:center;border:1px solid #d7dde8;border-radius:12px;padding:10px 12px;margin:0 0 10px;background:#fff}
@@ -48,6 +51,8 @@ input.pin:focus{outline:3px solid var(--navy);border-color:var(--navy)}
 <body>
 <header><h1>Sales Center Portal</h1><button id="lang" type="button" aria-label="Español / English">Español</button></header>
 <main>
+  <!-- emergency alert, no account needed (portal v1513) -->
+  <a id="albBtn" class="big center" href="/alert/">🚨 <span data-t="alertBrian"></span></a>
   <!-- start -->
   <section id="vStart" class="card">
     <button id="bGo" class="big go" type="button"><span class="ico">🙂👆</span><span data-t="go"></span></button>
@@ -91,9 +96,6 @@ input.pin:focus{outline:3px solid var(--navy);border-color:var(--navy)}
     <p class="msg" data-t="noSupport"></p>
     <a class="big navy center" style="text-decoration:none" href="https://salescenterportal.com/" data-t="usePin"></a>
   </section>
-
-  <!-- emergency alert, no account needed (portal v1513) -->
-  <a class="big center" style="text-decoration:none;margin-top:16px;background:var(--red);color:#fff" href="/alert/">🚨 <span data-t="alertBrian"></span></a>
 
   <!-- put this page on the phone home screen (portal v1390) -->
   <section id="a2h" class="card hide">
