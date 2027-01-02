@@ -22,6 +22,8 @@ input:focus{outline:3px solid #0b2a5b}
 #grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pick{border:2px solid #0b2a5b;border-radius:12px;padding:10px 6px;min-height:92px;background:#fff;color:#0b2a5b;font:inherit;font-size:17px;line-height:1.2;font-weight:700;text-align:center}
 .pick i{display:block;font-style:normal;font-size:26px;margin-bottom:4px}
+.ban{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-height:78px;padding:12px 14px;border-width:3px;background:#ffe58a;font-size:22px;font-weight:800;text-align:left}
+.ban i{font-size:34px;margin:0}
 .pick[aria-pressed="true"]{background:#0b2a5b;color:#fff}
 #picks{margin-bottom:14px}#picks>b{display:block;margin-bottom:6px}
 button.big{display:block;width:100%;border:0;border-radius:16px;padding:24px 14px;font-size:25px;font-weight:800;color:#fff;background:#b3261e}
@@ -39,19 +41,19 @@ button.alt{background:#e9edf2;color:#1b1f24;font-size:20px;padding:16px;margin-t
 <main>
   <a class="n911" href="tel:911" data-t="n911"></a>
   <form id="f" class="card" novalidate>
-    <label><span data-t="name"></span><input id="name" autocomplete="name" maxlength="60"></label>
     <label><span data-t="tel"></span><input id="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20"></label>
+    <label><span data-t="name"></span><input id="name" autocomplete="name" maxlength="60"></label>
     <div id="picks"><b data-t="about"></b>
       <div id="grid">
+        <button type="button" class="pick ban" aria-pressed="false" data-k="Scintilla (Volt) app"><i>📱</i><span data-t="volt"></span></button>
+        <button type="button" class="pick ban" aria-pressed="false" data-k="Project Rise (AS400 replacement)"><i>💻</i><span data-t="rise"></span></button>
+        <button type="button" class="pick ban" aria-pressed="false" data-k="Overtime request"><i>⏰</i><span data-t="ot"></span></button>
         <button type="button" class="pick" aria-pressed="false" data-k="Someone hurt or accident"><i>🚑</i><span data-t="hurt"></span></button>
         <button type="button" class="pick" aria-pressed="false" data-k="Bread truck late or missing"><i>🚛</i><span data-t="late"></span></button>
         <button type="button" class="pick" aria-pressed="false" data-k="Not enough people to load"><i>👥</i><span data-t="crew"></span></button>
         <button type="button" class="pick" aria-pressed="false" data-k="Route truck broke down"><i>🔧</i><span data-t="broke"></span></button>
         <button type="button" class="pick" aria-pressed="false" data-k="Locked out, alarm or break-in"><i>🔒</i><span data-t="lock"></span></button>
         <button type="button" class="pick" aria-pressed="false" data-k="Power or systems down"><i>⚡</i><span data-t="power"></span></button>
-        <button type="button" class="pick" aria-pressed="false" data-k="Overtime request"><i>⏰</i><span data-t="ot"></span></button>
-        <button type="button" class="pick" aria-pressed="false" data-k="Scintilla (Volt) app"><i>📱</i><span data-t="volt"></span></button>
-        <button type="button" class="pick" aria-pressed="false" data-k="Project Rise (AS400 replacement)"><i>💻</i><span data-t="rise"></span></button>
         <button type="button" class="pick" aria-pressed="false" data-k="Something else"><i>❓</i><span data-t="other"></span></button>
       </div>
     </div>
@@ -71,10 +73,10 @@ button.alt{background:#e9edf2;color:#1b1f24;font-size:20px;padding:16px;margin-t
 var API = window.ALB_API || "https://script.google.com/macros/s/AKfycbxqMn8omq30M5JXTsOBAiLntA3wLpknYdorZ7QzmQW3FybWPQpeExfrDxwspv1cbx4IbQ/exec?pk=1";
 var WAIT = window.ALB_WAIT || 3000, POLL = window.ALB_POLL || 10000;
 var T = {
-  en:{h:"Alert Brian (Admin)",n911:"Someone in danger? Call 911 first.",name:"Your name",tel:"Your phone number",about:"What is it about? (tap one, or skip)",hurt:"Someone hurt or accident",late:"Bread truck late or missing",crew:"Not enough people to load",broke:"Route truck broke down",lock:"Locked out, alarm or break-in",power:"Power or systems down",ot:"Overtime request",volt:"Scintilla (Volt) app issue",rise:"Project Rise (AS400 replacement)",other:"Something else",msg:"What is wrong? (you can skip this)",go:"ALERT BRIAN (ADMIN) NOW",needName:"Type your name first.",needTel:"Type your 10 digit phone number.",
+  en:{h:"Alert Brian (Admin)",n911:"Someone in danger? Call 911 first.",name:"Your name (skip if you are in the portal)",tel:"Your phone number",about:"What is it about? (tap one, or skip)",hurt:"Someone hurt or accident",late:"Bread truck late or missing",crew:"Not enough people to load",broke:"Route truck broke down",lock:"Locked out, alarm or break-in",power:"Power or systems down",ot:"Overtime request",volt:"Scintilla (Volt) app issue",rise:"Project Rise (AS400 replacement)",other:"Something else",msg:"What is wrong? (you can skip this)",go:"ALERT BRIAN (ADMIN) NOW",needTel:"Type your 10 digit phone number.",
     sending:"Sending…",stay:"Keep this page open.",sent:"Alert sent",ring:"Brian’s phone is going off now. Keep this page open to see when he gets it.",ringText:"Brian is getting a text and a phone call now.",seen:"Brian got it",seenSub:"He saw your alert.",noSee:"Brian has not tapped it yet. The portal is calling and texting him too.",
     bad:"NOT sent",badSub:"Try again, or text SOS.",sms:"Text SOS to 239-453-7353",retry:"Try again",more:"Send another alert",lang:"Español"},
-  es:{h:"Avisar a Brian (Admin)",n911:"¿Alguien en peligro? Llame primero al 911.",name:"Su nombre",tel:"Su número de teléfono",about:"¿De qué se trata? (toque uno, o siga)",hurt:"Herido o accidente",late:"Camión del pan tarde o no llegó",crew:"Falta gente para cargar",broke:"Camión de ruta dañado",lock:"Sin llave, alarma o robo",power:"Sin luz o sistemas caídos",ot:"Pedir tiempo extra",volt:"Problema con Scintilla (Volt)",rise:"Project Rise (reemplazo del AS400)",other:"Otra cosa",msg:"¿Qué pasa? (puede dejarlo vacío)",go:"AVISAR A BRIAN (ADMIN) AHORA",needName:"Primero escriba su nombre.",needTel:"Escriba su teléfono de 10 números.",
+  es:{h:"Avisar a Brian (Admin)",n911:"¿Alguien en peligro? Llame primero al 911.",name:"Su nombre (siga si ya está en el portal)",tel:"Su número de teléfono",about:"¿De qué se trata? (toque uno, o siga)",hurt:"Herido o accidente",late:"Camión del pan tarde o no llegó",crew:"Falta gente para cargar",broke:"Camión de ruta dañado",lock:"Sin llave, alarma o robo",power:"Sin luz o sistemas caídos",ot:"Pedir tiempo extra",volt:"Problema con Scintilla (Volt)",rise:"Project Rise (reemplazo del AS400)",other:"Otra cosa",msg:"¿Qué pasa? (puede dejarlo vacío)",go:"AVISAR A BRIAN (ADMIN) AHORA",needTel:"Escriba su teléfono de 10 números.",
     sending:"Enviando…",stay:"No cierre esta página.",sent:"Aviso enviado",ring:"El teléfono de Brian está sonando. Deje esta página abierta para ver cuando lo reciba.",ringText:"Brian está recibiendo un texto y una llamada.",seen:"Brian lo recibió",seenSub:"Ya vio su aviso.",noSee:"Brian todavía no lo ha tocado. El portal también lo llama y le manda texto.",
     bad:"NO se envió",badSub:"Intente otra vez, o mande SOS por texto.",sms:"Mande SOS al 239-453-7353",retry:"Intentar otra vez",more:"Enviar otro aviso",lang:"English"}
 };
@@ -127,7 +129,6 @@ $("lang").onclick = function(){ lang = lang === "en" ? "es" : "en"; put("albLang
 $("f").oninput = function(){ $("err").textContent = ""; };
 $("f").onsubmit = function(e){
   e.preventDefault(); var n = $("name").value.trim(), d = $("tel").value.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
-  if (!n){ $("err").textContent = t("needName"); $("name").focus(); return; }
   if (d.length !== 10){ $("err").textContent = t("needTel"); $("tel").focus(); return; }
   $("err").textContent = ""; put("albName", n); put("albTel", $("tel").value.trim()); id = newId(); send();
 };
