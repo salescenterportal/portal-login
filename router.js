@@ -10,7 +10,7 @@
   var to = EXEC + (p === "" ? String(location.search || "") : ""); /* keep ?sq= / ?kp= style links on the plain domain */
   if (/^(clock|timeclock|time-clock)$/.test(p)) to = EXEC + "?go=clock";
   else if (/^(ov|variance|ordervariance|order-variance)$/.test(p)) to = EXEC + "?go=itemvariance";
-  else if (/^(merch|merchandising|shippers|shipper|displays|display)$/.test(p)) { /* Merchandising: enter shippers and displays (v1516) */
+  else if (/^(merchandising|shippers|shipper|displays|display)$/.test(p)) { /* Merchandising: enter shippers and displays (v1516) */
     to = EXEC + "?go=merch";
     try { localStorage.setItem("scpGoMerch", String(Date.now())); } catch (e) {} /* so Face ID sign-in comes back to it */
   }
