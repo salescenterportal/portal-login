@@ -38,6 +38,7 @@ input.pin:focus{outline:3px solid var(--navy);border-color:var(--navy)}
 @keyframes s{to{transform:rotate(360deg)}}
 .hide{display:none}
 #albBtn{text-decoration:none;background:var(--red);color:#fff;border:3px solid #ffd000;margin-bottom:20px;animation:albP 1.2s ease-in-out infinite}
+#albBtn small{display:block;font-size:16px;font-weight:600;line-height:1.35;margin-top:6px;color:#fff}
 @keyframes albP{0%,100%{background:#b3261e;box-shadow:0 0 0 0 rgba(214,31,20,.75)}50%{background:#e02b20;box-shadow:0 0 0 11px rgba(214,31,20,.22)}}
 @media (prefers-reduced-motion:reduce){#albBtn{animation:none}}
 .center{text-align:center}
@@ -52,7 +53,7 @@ input.pin:focus{outline:3px solid var(--navy);border-color:var(--navy)}
 <header><h1>Sales Center Portal</h1><button id="lang" type="button" aria-label="Español / English">Español</button></header>
 <main>
   <!-- emergency alert, no account needed (portal v1513) -->
-  <a id="albBtn" class="big center" href="/alert/">🚨 <span data-t="alertBrian"></span></a>
+  <a id="albBtn" class="big center" href="/alert/">🚨 <span data-t="alertBrian"></span><small data-t="alertFor"></small></a>
   <!-- start -->
   <section id="vStart" class="card">
     <button id="bGo" class="big go" type="button"><span class="ico">🙂👆</span><span data-t="go"></span></button>
@@ -116,6 +117,7 @@ var T = {
     pcTip: "On a computer: when the box opens, pick “Use a phone” and scan the code with your phone camera.",
     usePin: "Use my PIN instead",
     alertBrian: "Alert Brian now (no account needed)",
+    alertFor: "Scintilla (Volt) app issues, Project Rise (AS400 replacement), or anything urgent",
     pinAsk: "Type your portal PIN",
     pinNext: "Next, your phone or computer asks for Face ID, fingerprint or screen lock. Say yes.",
     next: "Next",
@@ -159,6 +161,7 @@ var T = {
     pcTip: "En una computadora: cuando se abra la ventana, elija “Usar un teléfono” y escanee el código con la cámara.",
     usePin: "Usar mi PIN",
     alertBrian: "Avisar a Brian (no necesita cuenta)",
+    alertFor: "Problemas con la app Scintilla (Volt), Project Rise (reemplazo del AS400), o algo urgente",
     pinAsk: "Escriba su PIN del portal",
     pinNext: "Luego su teléfono o computadora pide Face ID, huella o bloqueo de pantalla. Diga que sí.",
     next: "Siguiente",
