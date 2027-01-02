@@ -116,7 +116,7 @@ var T = {
     setup: "First time? Set it up with your PIN",
     pcTip: "On a computer: when the box opens, pick “Use a phone” and scan the code with your phone camera.",
     usePin: "Use my PIN instead",
-    alertBrian: "Alert Brian now (no account needed)",
+    alertBrian: "Alert Brian (Admin) now. No account needed.",
     alertFor: "Injury, late truck, short staffed, overtime request, Scintilla (Volt) app, Project Rise (AS400 replacement)",
     pinAsk: "Type your portal PIN",
     pinNext: "Next, your phone or computer asks for Face ID, fingerprint or screen lock. Say yes.",
@@ -160,7 +160,7 @@ var T = {
     setup: "¿Primera vez? Configúrelo con su PIN",
     pcTip: "En una computadora: cuando se abra la ventana, elija “Usar un teléfono” y escanee el código con la cámara.",
     usePin: "Usar mi PIN",
-    alertBrian: "Avisar a Brian (no necesita cuenta)",
+    alertBrian: "Avisar a Brian (Admin). No necesita cuenta.",
     alertFor: "Herido, camión tarde, falta gente, tiempo extra, app Scintilla (Volt), Project Rise (reemplazo del AS400)",
     pinAsk: "Escriba su PIN del portal",
     pinNext: "Luego su teléfono o computadora pide Face ID, huella o bloqueo de pantalla. Diga que sí.",
@@ -215,7 +215,7 @@ function paint(){
   document.documentElement.lang = L;
   var els = document.querySelectorAll("[data-t]");
   for (var i = 0; i < els.length; i++) els[i].textContent = t(els[i].getAttribute("data-t"));
-  $("lang").textContent = t("lang");
+  $("lang").textContent = t("lang"); $("albBtn").href = "/alert/?lang=" + L;
   if ($("devName")) $("devName").textContent = t("devGo");
 }
 function $(id){ return document.getElementById(id); }
