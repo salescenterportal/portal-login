@@ -22,6 +22,7 @@ input:focus{outline:3px solid #0b2a5b}
 #grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pick{border:2px solid #0b2a5b;border-radius:12px;padding:10px 6px;min-height:92px;background:#fff;color:#0b2a5b;font:inherit;font-size:17px;line-height:1.2;font-weight:700;text-align:center}
 .pick i{display:block;font-style:normal;font-size:26px;margin-bottom:4px}
+.pick:last-child{grid-column:1/-1}
 .ban{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-height:78px;padding:12px 14px;border-width:3px;background:#ffe58a;font-size:22px;font-weight:800;text-align:left}
 .ban i{font-size:34px;margin:0}
 .pick[aria-pressed="true"]{background:#0b2a5b;color:#fff}
